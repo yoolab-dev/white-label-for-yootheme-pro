@@ -1,6 +1,6 @@
 {
     "name": "yootheme-whitelabel/whitelabel",
-    "description": "White Label for YOOtheme Pro: show the agency's brand instead of YOOtheme in the admin, and hide technical panels from clients.",
+    "description": "Yoolab White Label for YOOtheme Pro: show the agency's brand instead of YOOtheme in the admin, and hide technical panels from clients.",
     "type": "project",
     "license": "MIT",
     "require": {

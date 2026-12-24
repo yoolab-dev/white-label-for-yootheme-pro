@@ -1,4 +1,4 @@
-# White Label for YOOtheme Pro
+# Yoolab White Label for YOOtheme Pro
 
 Shows your agency's brand instead of "YOOtheme" in the WordPress and Joomla admin and in the YOOtheme
 customizer, and hides technical panels from clients. Open source (MIT).
@@ -19,10 +19,10 @@ Changes: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Install and update
 
-- **WordPress:** Plugins → Add New → Upload Plugin, choose `whitelabel-wordpress-<version>.zip`, then
+- **WordPress:** Plugins → Add New → Upload Plugin, choose `yoolab-white-label-for-yootheme-pro-wordpress-<version>.zip`, then
   activate. Set the brand under Settings → White Label.
-- **Joomla:** System → Install → Extensions, upload `whitelabel-joomla-<version>.zip`. The plugin is
-  installed disabled: enable "System - White Label for YOOtheme Pro" in System → Plugins and set the
+- **Joomla:** System → Install → Extensions, upload `yoolab-white-label-for-yootheme-pro-joomla-<version>.zip`. The plugin is
+  installed disabled: enable "System - Yoolab White Label for YOOtheme Pro" in System → Plugins and set the
   brand in its options.
 
 New versions:
@@ -30,6 +30,9 @@ New versions:
   the new zip over the old one once.
 - **WordPress** does not announce them: watch the repository's releases and upload the new zip over
   the old one. The settings are kept.
+- **WordPress, coming from 0.4.0 or older:** the plugin folder changed, so the older copy (folder
+  `white-label`) shows as a second plugin. Activate the new one **first**, then deactivate and delete the
+  older one. In that order the settings are kept; deleting the older one alone removes them.
 
 Without YOOtheme Pro active, the plugin does nothing (WordPress shows an admin notice).
 
@@ -73,7 +76,7 @@ agency's own logged-in session. Give customizer access only to clients you trust
 ## Settings
 
 - WordPress: Settings → White Label (agency only).
-- Joomla: System → Plugins → "System - White Label for YOOtheme Pro" (Super Users).
+- Joomla: System → Plugins → "System - Yoolab White Label for YOOtheme Pro" (Super Users).
 
 **Logo and admin icon** come from the site's own media, never from a URL, so the admin makes no
 third-party request:
