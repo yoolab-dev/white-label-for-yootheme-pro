@@ -1,8 +1,8 @@
-// WordPress child theme (0.3.0), shared sandbox: settings and the zip download only. Installing and
+// WordPress child theme (0.3.0): settings and the zip download only. Installing and
 // activating the theme runs on the throwaway WordPress (child-throwaway.e2e.js).
 // Placeholders filled by run.sh: SCREENSHOT_ID, DOWNLOAD_PATH, SLUG_VALUE.
 async page => {
-  const base = 'http://localhost:8080';
+  const base = 'WP_BASE';
   const results = [];
   const check = (name, pass, detail = '') => results.push({ name, pass: !!pass, detail: pass ? '' : String(detail) });
 

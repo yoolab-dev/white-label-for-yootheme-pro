@@ -1,6 +1,6 @@
 // Client view: technical panels and help removed, brand applied.
 async page => {
-  const base = 'http://localhost:8080';
+  const base = 'WP_BASE';
   const brand = 'BRAND_VALUE';
   const results = [];
   const check = (name, pass, detail = '') => results.push({ name, pass: !!pass, detail: pass ? '' : String(detail) });
@@ -20,10 +20,11 @@ async page => {
   const data = await page.evaluate(() => {
     let lists = 0;
     (function walk(x) { if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) { if (k === 'help' && typeof v === 'object') lists++; else walk(v); } })(yootheme.customizer);
-    return { name: yootheme.customizer.name, lists };
+    return { name: yootheme.customizer.name, lists, news: !!yootheme.customizer.news, modals: document.querySelectorAll('.uk-modal.uk-open').length };
   });
   check('customizer (client): name is the brand', data.name === brand, data.name);
   check('customizer (client): no help lists', data.lists === 0, data.lists);
+  check('customizer (client): no YOOtheme news modal', !data.news && data.modals === 0, `news ${data.news}, open modals ${data.modals}`);
 
   await page.getByRole('link', { name: 'Layout', exact: true }).first().click();
   await page.waitForTimeout(1000);

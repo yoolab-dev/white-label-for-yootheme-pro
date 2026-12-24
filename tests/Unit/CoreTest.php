@@ -48,6 +48,13 @@ it('removes every help list but keeps the help URL string', function () {
         ->and($out['panels'])->toHaveKey('api-key');
 });
 
+it("removes YOOtheme's news modal with the help, and only then", function () {
+    $c = customizerFixture() + ['news' => true];
+
+    expect(CustomizerPruner::prune($c, false, true))->not->toHaveKey('news')
+        ->and(CustomizerPruner::prune($c, true, false))->toHaveKey('news');
+});
+
 it('changes nothing when both options are off', function () {
     expect(CustomizerPruner::prune(customizerFixture(), false, false))->toBe(customizerFixture());
 });

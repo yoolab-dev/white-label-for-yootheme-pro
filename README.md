@@ -6,24 +6,30 @@ customizer, and hides technical panels from clients. Open source (MIT).
 YOOtheme and YOOtheme Pro are trademarks of YOOtheme GmbH. This project is not affiliated with them;
 it only uses YOOtheme Pro's public extension points and ships no YOOtheme code.
 
-- **Status:** 0.1.0. Changes: [`CHANGELOG.md`](CHANGELOG.md).
+Changes: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Requirements
 
-| | Required | Tested |
+| | Minimum | Tested on |
 |---|---|---|
-| YOOtheme Pro | 5.0.x | 5.0.56 |
-| WordPress | 6.4 or newer | 7.1 |
-| Joomla | 6 | 6.2 |
-| PHP | 8.1 or newer | 8.4 (8.1 checked statically only) |
+| YOOtheme Pro | 5.0.60 (older 5.0.x have critical security flaws) | 5.0.60 |
+| WordPress | 6.4 | 7.2 |
+| Joomla | 5.4.12 or 6.2.2 | 5.4.12, 6.2.2 |
+| PHP | 8.3 | 8.3 (Joomla 5.4), 8.4 |
 
-## Install
+## Install and update
 
 - **WordPress:** Plugins → Add New → Upload Plugin, choose `whitelabel-wordpress-<version>.zip`, then
   activate. Set the brand under Settings → White Label.
 - **Joomla:** System → Install → Extensions, upload `whitelabel-joomla-<version>.zip`. The plugin is
   installed disabled: enable "System - White Label for YOOtheme Pro" in System → Plugins and set the
   brand in its options.
+
+New versions:
+- **Joomla** offers them in the extension manager from 0.4.0 on. Coming from 0.3.2 or older, install
+  the new zip over the old one once.
+- **WordPress** does not announce them: watch the repository's releases and upload the new zip over
+  the old one. The settings are kept.
 
 Without YOOtheme Pro active, the plugin does nothing (WordPress shows an admin notice).
 
@@ -36,7 +42,7 @@ Without YOOtheme Pro active, the plugin does nothing (WordPress shows an admin n
 | Everyone, WordPress | Admin menu item and admin bar button; optional **admin icon** for both. |
 | Agency, WordPress | **Child theme** download: Appearance → Themes shows your brand, author and screenshot instead of YOOtheme. |
 | Everyone, Joomla | Admin menu item (`mod_yootheme_link`) and the plugin name "System - YOOtheme Framework" in the Plugins and Extensions lists; optional **admin icon** for the menu item and the quick icon. |
-| Clients only | API Key, Advanced (with Image Quality), System Check and About are removed from the customizer, and so are YOOtheme's help videos and links. |
+| Clients only | API Key, Advanced (with Image Quality), System Check and About are removed from the customizer, and so are YOOtheme's help videos and links and the "What's New in YOOtheme Pro" window. |
 | Clients only | **Save guard:** when a client saves, the keys owned by those panels are reset to their stored values. A tampered save request cannot change the API key or image settings, nor fields that other extensions add to those panels (e.g. YOOedge Images' `edge_images`). |
 
 A **client** is a user who can open the customizer but is not the agency:
@@ -127,30 +133,31 @@ Not renamed, by design:
 ```bash
 composer install
 composer check          # Pint, PHPStan level 8, Pest unit tests
-bin/build.sh all 0.1.0  # dist/whitelabel-{wordpress,joomla}-0.1.0.zip
+bin/build.sh all 0.4.0  # dist/: both zips, whitelabel-joomla-update.xml (Joomla's update feed:
+                        # attach it to EVERY release) and SHA256SUMS; same commit, same bytes
 bin/audit <dir>         # check an unpacked YOOtheme release before supporting it (exit 1 = drift)
-tests/e2e/run.sh        # browser checks on the page-builder sandbox (WordPress :8080, Joomla :8090)
+tests/e2e/lab/setup.sh  # start the test sites (Docker) and install YOOtheme Pro on them
+tests/e2e/run.sh        # browser checks on those sites
 ```
 
-`tests/e2e/run.sh [wordpress|joomla|all]` does the following on each CMS:
+The lab (`tests/e2e/lab/`) is WordPress on port 8480, Joomla 6 on 8490 and Joomla 5.4 with PHP 8.3 on
+8491. It reads YOOtheme Pro from `../yootheme/yootheme_{wp,j}_<version>.zip` (not included; pick another
+version with `YOOTHEME_VERSION`). Remove it with `docker compose down -v` in that folder.
+
+`tests/e2e/run.sh [wordpress|joomla|joomla54|all]` does the following on each site:
 1. builds and installs the plugin;
-2. runs the checks (101 in total): agency, client, a tampered save as client and the same as agency
-   for control (including a field added by a stand-in third-party module, `tests/e2e/thirdparty/`),
-   the API key kept out of the client's page, on Joomla the template style form and the plugin
-   options, a German locale (WordPress), logo and admin icon, the WordPress child theme, plugin off,
-   then uninstall;
-3. restores the theme config and, on Joomla, the YOOtheme update-site key and the YOOtheme quick
-   icon module (published only for the icon check), deletes the test user, the test images and
-   removes the plugin.
+2. runs the checks (59 on WordPress, 46 on each Joomla): agency, client (YOOtheme's news window due on
+   that visit), a tampered save as client and the same as agency for control (including a field added by
+   a stand-in third-party module, `tests/e2e/thirdparty/`), the API key kept out of the client's page, on
+   Joomla the template style form and the plugin options, a German locale (WordPress), logo and admin
+   icon, the WordPress child theme, plugin off, then uninstall;
+3. restores the theme config and, on Joomla, the YOOtheme update-site key and quick icon module, deletes
+   the test user and images, and removes the plugin.
 
-The child theme is downloaded on the sandbox but installed and activated only on a **throwaway
-WordPress** (`tests/e2e/throwaway/`, port 8085), started for the run and removed with its volumes:
-switching themes on the shared sandbox would disturb other sessions.
-
-The sandbox is shared: while it runs, admins there see the test brand. Do not run it while another
-suite saves the same customizer (e.g. Layout Sync's e2e): concurrent saves make the tamper checks
-fail. A script that returns no results at all (a stalled browser) is run once more and logged as
-`RETRY`; assertion failures are never retried.
+Different targets can run at the same time. The child theme is installed and activated on a **throwaway
+WordPress** (`tests/e2e/throwaway/`, port 8485), started for the run and removed with its volumes. A
+script that returns no results at all (a stalled browser) is run once more and logged as `RETRY`;
+assertion failures are never retried.
 
 ### Supporting a new YOOtheme release
 
@@ -162,6 +169,7 @@ Unpack both packages and run `bin/audit` on each. It reports, as one JSON line p
 - `customizer.init` and `config.save` listener priorities that would break the -15 / +10 assumptions;
 - the markup the logo and icon CSS targets (`yo-sidebar-logo`, the WordPress menu item and admin bar
   node, Joomla's `yo-quicklink-*` classes);
+- the setting that opens YOOtheme's news window (`customizer.news`);
 - on WordPress, YOOtheme's copy of the theme settings to a new child theme (`CopyThemeConfig`).
 
 It includes the release's `customizer.php`, so run it only on packages downloaded from YOOtheme.

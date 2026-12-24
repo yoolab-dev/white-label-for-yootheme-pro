@@ -3,10 +3,12 @@
  * Plugin Name: White Label for YOOtheme Pro
  * Description: Shows your agency's brand instead of YOOtheme in the admin and hides technical panels from clients. Not affiliated with YOOtheme GmbH.
  * Version: {{VERSION}}
+ * Author: Lucas C.S.
+ * Author URI: https://github.com/lucascouts
  * License: MIT
  * Text Domain: whitelabel
  * Requires at least: 6.4
- * Requires PHP: 8.1
+ * Requires PHP: 8.3
  */
 
 defined('ABSPATH') || exit();

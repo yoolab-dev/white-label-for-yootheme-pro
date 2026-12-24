@@ -2,6 +2,40 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-24
+
+### Added
+
+- **Joomla update notices:** the extension manager now offers new versions. Coming from 0.3.2 or older,
+  install this zip over the old one once.
+- **Joomla 5.4** support (5.4.12 or newer), next to Joomla 6.
+
+### Changed
+
+- **Requires PHP 8.3 or newer** (was 8.1). PHP 8.1 is out of support and 8.2 ends on 2026-12-31.
+  WordPress refuses to activate the plugin on older PHP (`Requires PHP`); on Joomla the installer
+  refuses to install or update it there.
+- **Joomla 5.4.12 or 6.2.2 is the minimum:** the installer refuses older releases, which miss fixes for
+  critical security flaws in Joomla itself.
+- **YOOtheme Pro 5.0.60 is the declared minimum:** 5.0.0-5.0.59 let anyone run code on the server
+  (CVE-2026-154967). The plugin does not block older versions.
+- **Author:** Lucas C.S. (https://github.com/lucascouts) in the WordPress plugin header and the
+  Joomla manifest, which showed no author before.
+- The same commit now always builds the same zip files, with a `SHA256SUMS` file.
+
+### Fixed
+
+- Clients no longer see the "What's New in YOOtheme Pro" window, which YOOtheme opens for the first user
+  who opens the customizer after an update. It follows the option that hides YOOtheme's help; the
+  agency finds the news in Settings → About.
+- Joomla 6: when a request fails before the plugin starts, Joomla's error page shows the original error
+  again. The plugin's classes were not loaded yet, and that second error replaced it.
+
+### Tests
+
+- The e2e suite has its own lab (`tests/e2e/lab`) with WordPress, Joomla 6 and Joomla 5.4 on PHP 8.3.
+- `bin/audit` checks the setting that opens YOOtheme's news window.
+
 ## [0.3.2] - 2026-12-11
 
 ### Changed

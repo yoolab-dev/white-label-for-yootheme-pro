@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace WhiteLabel;
 
-/** Removes technical panels and help lists from the customizer config array (client view). */
+/** Removes technical panels, help lists and YOOtheme's news from the customizer config array (client view). */
 final class CustomizerPruner
 {
     /**
@@ -20,6 +20,12 @@ final class CustomizerPruner
             foreach (PanelFields::hiddenPanels($customizer) as $panel) {
                 unset($customizer['panels'][$panel]);
             }
+        }
+
+        if ($hideHelp) {
+            // Set for the first user who opens the customizer after a YOOtheme update: opens the
+            // "What's New in YOOtheme Pro" modal. The agency still finds it in Settings → About.
+            unset($customizer['news']);
         }
 
         // YOOtheme renders a help button only where a `help` list exists, so removing every list

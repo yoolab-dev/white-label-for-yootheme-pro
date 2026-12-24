@@ -5,6 +5,15 @@ declare(strict_types=1);
 use WhiteLabel\Joomla\BrandLanguage;
 use WhiteLabel\Joomla\JoomlaPlatform;
 
+it('loads the classes with the plugin, before any event', function () {
+    // Joomla's error page fires onBeforeCompileHead even when the request failed before
+    // onAfterInitialise: loading the autoloader there would replace the original error.
+    $build = __DIR__ . '/../../build/joomla/';
+
+    expect(file_get_contents($build . 'services/provider.php'))->toContain("require_once dirname(__DIR__) . '/vendor/autoload.php';")
+        ->and(file_get_contents($build . 'src/Extension/WhiteLabel.php'))->not->toContain('vendor/autoload.php');
+});
+
 it('maps the literal names Joomla translates to the brand', function () {
     expect(BrandLanguage::strings('Acme Studio'))->toBe([
         'YOOTHEME' => 'Acme Studio',

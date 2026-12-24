@@ -1,6 +1,6 @@
 // Plugin deactivated: YOOtheme's own name is back.
 async page => {
-  const base = 'http://localhost:8080';
+  const base = 'WP_BASE';
   const results = [];
   const check = (name, pass, detail = '') => results.push({ name, pass: !!pass, detail: pass ? '' : String(detail) });
 

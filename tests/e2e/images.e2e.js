@@ -2,7 +2,7 @@
 // of the customizer sidebar logo, the admin menu icon and the front-end admin bar icon.
 // Placeholders filled by run.sh: BRAND_VALUE, LOGO_ID, ICON_ID.
 async page => {
-  const base = 'http://localhost:8080';
+  const base = 'WP_BASE';
   const brand = 'BRAND_VALUE';
   const results = [];
   const check = (name, pass, detail = '') => results.push({ name, pass: !!pass, detail: pass ? '' : String(detail) });
