@@ -2,7 +2,7 @@
 // Themes screen, YOOtheme's customizer under the child, and that a second download is refused.
 // Placeholders filled by run.sh: BRAND_VALUE, SLUG_VALUE.
 async page => {
-  const base = 'http://localhost:8085';
+  const base = 'TW_BASE';
   const brand = 'BRAND_VALUE';
   const results = [];
   const check = (name, pass, detail = '') => results.push({ name, pass: !!pass, detail: pass ? '' : String(detail) });

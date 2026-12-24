@@ -1,16 +1,18 @@
 <?php
 
-// e2e fixtures, run with `wp eval-file` inside the sandbox (no declare(strict_types): eval-file
+// e2e fixtures, run with `wp eval-file` inside the lab (no declare(strict_types): eval-file
 // rejects it). First argument:
 //   reset    - back up the theme config once, remove plugin settings, files and the test client
 //   client   - (re)create the test client (editor + edit_theme_options); prints {"user","password"}
 //   sentinel - write known values for protected keys (one owned by the e2e third-party field)
 //   state    - print the protected sentinels and the last legitimate change from the theme config
+//   news     - forget that YOOtheme's current news were shown (reset marks them as seen: the modal
+//              covers the customizer)
 //   locale   - set the test client's locale to de_DE
 //   media    - import the e2e logo, icon and screenshot (copied to ABSPATH by run.sh); prints their IDs
 //   cleanup  - restore the theme config from the backup, remove settings, files and the test client
 //
-// The sandbox is shared with other sessions: only the plugin's own option, its uploads folder, the
+// Only the plugin's own option, its uploads folder, the
 // user `whitelabel_e2e_client`, the e2e media items (file names `whitelabel-e2e-*`) and the theme
 // config (restored byte for byte) are touched.
 
@@ -53,6 +55,10 @@ $config = static function (): array {
     return is_array($c) ? $c : [];
 };
 
+// YOOtheme records the hash of the last NEWS.md it showed (ShowNewsModal) in its storage option.
+$newsHash = static fn(): string => (string) hash_file('crc32b', get_template_directory() . '/NEWS.md');
+$storage = static fn(): array => json_decode((string) get_option('yootheme', ''), true) ?: [];
+
 switch ($mode) {
     case 'reset':
         if (get_option(WL_E2E_BACKUP) === false) {
@@ -61,6 +67,12 @@ switch ($mode) {
         $clearPlugin();
         $deleteClient();
         $deleteMedia();
+        update_option('yootheme', json_encode(['news' => $newsHash()] + $storage()), false);
+        echo json_encode(['ok' => true]);
+        break;
+
+    case 'news':
+        update_option('yootheme', json_encode(array_diff_key($storage(), ['news' => 1])), false);
         echo json_encode(['ok' => true]);
         break;
 
@@ -103,7 +115,7 @@ switch ($mode) {
 
     case 'state':
         $c = $config();
-        echo json_encode(['apikey' => $c['yootheme_apikey'] ?? null, 'webp' => $c['webp'] ?? null, 'cmonitor' => $c['cmonitor_api'] ?? null, 'thirdparty' => $c['whitelabel_e2e_field'] ?? null]);
+        echo json_encode(['apikey' => $c['yootheme_apikey'] ?? null, 'webp' => $c['webp'] ?? null, 'cmonitor' => $c['cmonitor_api'] ?? null, 'thirdparty' => $c['whitelabel_e2e_field'] ?? null, 'news_seen' => ($storage()['news'] ?? null) === $newsHash()]);
         break;
 
     case 'locale':

@@ -1,7 +1,7 @@
 // Agency checks: settings page (nonce, validation), WP admin surfaces, customizer as agency.
 // Run by tests/e2e/run.sh with `playwright-cli run-code`; returns a JSON list of {name, pass, detail}.
 async page => {
-  const base = 'http://localhost:8080';
+  const base = 'WP_BASE';
   const brand = 'BRAND_VALUE';
   const help = 'https://help.acme.example/';
   const results = [];

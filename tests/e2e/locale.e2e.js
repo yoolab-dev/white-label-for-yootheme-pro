@@ -1,7 +1,7 @@
 // The client's locale is de_DE (set by run.sh): the brand replaces "YOOtheme" inside YOOtheme's own
 // German translation of "YOOtheme Help", so the rest of the string stays German.
 async page => {
-  const base = 'http://localhost:8080';
+  const base = 'WP_BASE';
   const brand = 'BRAND_VALUE';
   const results = [];
   const check = (name, pass, detail = '') => results.push({ name, pass: !!pass, detail: pass ? '' : String(detail) });

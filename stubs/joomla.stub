@@ -3,6 +3,7 @@
 
 namespace {
     const JPATH_ROOT = '';
+    const JVERSION = '';
 }
 
 namespace Joomla\Database {
@@ -79,6 +80,7 @@ namespace Joomla\CMS\User {
 namespace Joomla\CMS\Application {
     class CMSApplication
     {
+        public function enqueueMessage(string $msg, string $type = 'message'): void {}
         public function isClient(string $identifier): bool {}
         public function getIdentity(): ?\Joomla\CMS\User\User {}
         public function getLanguage(): \Joomla\CMS\Language\Language {}

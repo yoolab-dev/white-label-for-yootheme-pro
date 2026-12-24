@@ -1,20 +1,36 @@
 #!/usr/bin/env bash
-# Browser checks against the local sandbox (page-builder/sandbox):
-#   WordPress http://localhost:8080 and Joomla http://localhost:8090.
-# Builds the plugin, installs and enables it, runs the checks, then leaves the sandbox as found:
-# theme config (and on Joomla the update-site key) restored from a backup, test client and test
-# images deleted, plugin disabled and removed. Uses its own headless playwright-cli session and closes only that one.
+# Browser checks on White Label's own lab (tests/e2e/lab: WordPress, Joomla 6 and Joomla 5.4 with
+# YOOtheme Pro). Start it once with tests/e2e/lab/setup.sh.
+# Builds the plugin, installs and enables it, runs the checks, then leaves the site as found: theme
+# config (and on Joomla the update-site key) restored from a backup, test client and test images
+# deleted, plugin disabled and removed. Uses its own headless playwright-cli session per target and
+# closes only that one, so different targets can run at the same time.
 #
-# The sandbox is shared: while this runs (a few minutes) every admin there sees the test brand.
-#
-# Usage: tests/e2e/run.sh [wordpress|joomla|all]   (default: all)
+# Usage: tests/e2e/run.sh [wordpress|joomla|joomla54|all]   (default: all, one after the other)
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 target="${1:-all}"
+if [[ ! "$target" =~ ^(wordpress|joomla|joomla54|all)$ ]]; then
+    echo "e2e: unknown target '$target' (wordpress|joomla|joomla54|all)" >&2
+    exit 2
+fi
+if [[ "$target" == all ]]; then
+    status=0
+    for t in wordpress joomla joomla54; do "${BASH_SOURCE[0]}" "$t" || status=1; done
+    exit "$status"
+fi
 cli="${PLAYWRIGHT_CLI:-$HOME/.claude/node_modules/.bin/playwright-cli}"
-session="whitelabel-e2e"
-compose=(docker compose -p yootheme-lab -f "$root/../page-builder/sandbox/docker-compose.yml")
+session="whitelabel-e2e-$target"
+compose=(docker compose -f "$root/tests/e2e/lab/docker-compose.yml")
+wp_base=http://localhost:8480
+tw_base=http://localhost:8485
+j_base=http://localhost:8490
+platform="$target"
+if [[ "$target" == joomla54 ]]; then
+    j_base=http://localhost:8491
+    platform=joomla
+fi
 brand="Acme E2E"
 work="$(mktemp -d)"
 failed=0
@@ -24,7 +40,7 @@ container() {
     local cid
     cid="$("${compose[@]}" ps -q "$1")"
     if [[ -z "$cid" ]]; then
-        echo "e2e: sandbox $1 container is not running" >&2
+        echo "e2e: lab service $1 is not running (start it with tests/e2e/lab/setup.sh)" >&2
         exit 2
     fi
     echo "$cid"
@@ -39,7 +55,7 @@ wp_fixture() {
     docker exec "$wp_cid" rm -f /var/www/html/whitelabel-fixtures.php
 }
 
-# --- Throwaway WordPress (child-theme activation; never on the shared sandbox)
+# --- Throwaway WordPress (child-theme activation; it switches the theme)
 tw=(docker compose -f "$root/tests/e2e/throwaway/docker-compose.yml")
 tw_up=0
 twp() { "${tw[@]}" --profile tools run --rm -T wp-cli wp "$@" 2>/dev/null; }
@@ -88,7 +104,7 @@ run() {
     local file="$1" label="$2"
     shift 2
     local code="$work/$label.js"
-    sed -e '' "$@" "$root/tests/e2e/$file" >"$code"
+    sed "$@" -e "s#JOOMLA_BASE#${j_base}#g" -e "s#WP_BASE#${wp_base}#g" -e "s#TW_BASE#${tw_base}#g" -e "s#PLATFORM#${platform}#g" "$root/tests/e2e/$file" >"$code"
     local attempt status
     for attempt in 1 2; do
         # A dialog left open by the previous script (beforeunload) blocks every command; dismiss it.
@@ -109,8 +125,8 @@ run() {
       console.log(`${results.length - failed}/${results.length} passed (${process.argv[2]})\n`);
       process.exit(failed ? 1 : 0);
     ' "$work/out" "$label" || status=$?
-        # Exit 2 = no results at all (the browser stalled, e.g. a customizer that never loaded in the
-        # shared sandbox): run the script once more, visibly. Assertion failures (exit 1) are final.
+        # Exit 2 = no results at all (the browser stalled, e.g. a customizer that never
+        # loaded): run the script once more, visibly. Assertion failures (exit 1) are final.
         if [[ "$status" -eq 2 && "$attempt" -eq 1 ]]; then
             echo "RETRY $label (no results: browser stalled)"
             continue
@@ -144,7 +160,7 @@ mkdir -p "$root/.playwright"
 cd "$root"
 taskset -c 0-7 "$cli" -s="$session" open about:blank >/dev/null
 
-if [[ "$target" == wordpress || "$target" == all ]]; then
+if [[ "$target" == wordpress ]]; then
     wp_cid="$(container wordpress)"
     echo "== WordPress: build and install"
     "$root/bin/build.sh" wordpress >/dev/null
@@ -165,11 +181,14 @@ if [[ "$target" == wordpress || "$target" == all ]]; then
     creds="$(wp_fixture client)"
     user="$(json_field "$creds" user)"
     pass="$(json_field "$creds" password)"
+    wp_fixture news >/dev/null
     run client.e2e.js wordpress-client -e "s#BRAND_VALUE#${brand}#g" -e "s#CLIENT_USER#${user}#" -e "s#CLIENT_PASSWORD#${pass}#"
+
+    expect_state "client: YOOtheme's news modal was due on that visit" "true" "$(json_field "$(wp_fixture state)" news_seen)"
 
     echo "== WordPress: save guard"
     wp_fixture sentinel >/dev/null
-    tamper_wp=(-e "s#BASE_URL#http://localhost:8080#" -e "s#THEME_ID#0#")
+    tamper_wp=(-e "s#BASE_URL#WP_BASE#" -e "s#THEME_ID#0#")
     run tamper.e2e.js wordpress-tamper-client "${tamper_wp[@]}" -e "s#LOGIN_USER#${user}#" -e "s#LOGIN_PASSWORD#${pass}#" -e "s#LEGIT_VALUE#client-change#" -e "s#LABEL#client#g" -e "s#EXPECT_KEY#absent#g"
     state="$(wp_fixture state)"
     expect_state "guard: client cannot change protected keys, legitimate change saved" \
@@ -199,7 +218,7 @@ if [[ "$target" == wordpress || "$target" == all ]]; then
     fi
     run images.e2e.js wordpress-images -e "s#BRAND_VALUE#${brand}#g" -e "s#LOGO_ID#${logo_id}#g" -e "s#ICON_ID#${icon_id}#g"
 
-    echo "== WordPress: child theme (download on the shared sandbox)"
+    echo "== WordPress: child theme (download)"
     shot_id="$(json_field "$media" screenshot)"
     child_zip="$work/$slug.zip"
     run child-theme.e2e.js wordpress-child-theme -e "s#SCREENSHOT_ID#${shot_id}#g" -e "s#DOWNLOAD_PATH#${child_zip}#g" -e "s#SLUG_VALUE#${slug}#g"
@@ -218,10 +237,10 @@ if [[ "$target" == wordpress || "$target" == all ]]; then
         "${tw[@]}" up -d --wait db wordpress >/dev/null 2>&1
         tw_cid="$("${tw[@]}" ps -q wordpress)"
         for _ in $(seq 60); do
-            [[ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8085/wp-admin/install.php)" == 200 ]] && break
+            [[ "$(curl -s -o /dev/null -w '%{http_code}' "$tw_base/wp-admin/install.php")" == 200 ]] && break
             sleep 2
         done
-        twp core install --url=http://localhost:8085 --title=Throwaway --admin_user=admin \
+        twp core install --url="$tw_base" --title=Throwaway --admin_user=admin \
             --admin_password=throwaway-local-123 --admin_email=admin@example.invalid --skip-email >/dev/null
         twp theme install /pkg/yootheme_wp.zip --activate >/dev/null
         twp eval 'set_theme_mod("config", wp_json_encode(["whitelabel_e2e_parent" => "E2E-PARENT"]));' >/dev/null
@@ -234,7 +253,7 @@ if [[ "$target" == wordpress || "$target" == all ]]; then
         docker exec "$tw_cid" rm -f /var/www/html/child.zip
         twp theme activate "$slug" >/dev/null
         # after_switch_theme fires on the next request: YOOtheme then copies the parent's theme mods.
-        front="$(curl -s -o "$work/front.html" -w '%{http_code}' http://localhost:8085/)"
+        front="$(curl -s -o "$work/front.html" -w '%{http_code}' "$tw_base/")"
         tw_state="$(twp eval 'echo wp_json_encode(["stylesheet" => get_stylesheet(), "template" => get_template(), "name" => wp_get_theme()->get("Name"), "config" => json_decode((string) get_theme_mod("config", "{}"), true)["whitelabel_e2e_parent"] ?? null]);' | tail -1)"
         expect_state "throwaway: child theme active on YOOtheme" "$slug|yootheme|$brand" \
             "$(json_field "$tw_state" stylesheet)|$(json_field "$tw_state" template)|$(json_field "$tw_state" name)"
@@ -271,11 +290,15 @@ if [[ "$target" == wordpress || "$target" == all ]]; then
     echo
 fi
 
-if [[ "$target" == joomla || "$target" == all ]]; then
-    j_cid="$(container joomla)"
+if [[ "$platform" == joomla ]]; then
+    j_cid="$(container "$target")"
     echo "== Joomla: build and install"
-    "$root/bin/build.sh" joomla >/dev/null
-    docker cp "$root/dist/whitelabel-joomla-0.0.0-dev.zip" "$j_cid":/tmp/whitelabel-joomla.zip
+    # Two Joomla targets may run at the same time and share dist/.
+    (
+        flock 9
+        "$root/bin/build.sh" joomla >/dev/null
+        docker cp "$root/dist/whitelabel-joomla-0.0.0-dev.zip" "$j_cid":/tmp/whitelabel-joomla.zip
+    ) 9>"$root/.playwright/build.lock"
     joomla_cli extension:install --path=/tmp/whitelabel-joomla.zip | grep -o 'Extension installed successfully' || { echo "e2e: Joomla install failed" >&2; exit 2; }
     docker exec "$j_cid" rm -f /tmp/whitelabel-joomla.zip
     docker cp "$root/tests/e2e/thirdparty" "$j_cid":/var/www/html/plugins/system/whitelabel/modules/e2e-thirdparty
@@ -293,11 +316,14 @@ if [[ "$target" == joomla || "$target" == all ]]; then
     # Administrator group: may edit templates (opens the customizer), is not a Super User.
     joomla_cli user:add --username="$j_user" --name="White Label e2e" --password="$j_pass" \
         --email=whitelabel-e2e@example.invalid --usergroup=Administrator >/dev/null
+    joomla_fixture news >/dev/null
     run joomla-client.e2e.js joomla-client -e "s#BRAND_VALUE#${brand}#g" -e "s#THEME_ID#${theme_id}#g" -e "s#CLIENT_USER#${j_user}#" -e "s#CLIENT_PASSWORD#${j_pass}#"
+
+    expect_state "client: YOOtheme's news modal was due on that visit" "true" "$(json_field "$(joomla_fixture state)" news_seen)"
 
     echo "== Joomla: save guard"
     joomla_fixture sentinel >/dev/null
-    tamper_j=(-e "s#BASE_URL#http://localhost:8090#" -e "s#THEME_ID#${theme_id}#g")
+    tamper_j=(-e "s#BASE_URL#JOOMLA_BASE#" -e "s#THEME_ID#${theme_id}#g")
     run tamper.e2e.js joomla-tamper-client "${tamper_j[@]}" -e "s#LOGIN_USER#${j_user}#" -e "s#LOGIN_PASSWORD#${j_pass}#" -e "s#LEGIT_VALUE#client-change#" -e "s#LABEL#client#g" -e "s#EXPECT_KEY#absent#g"
     state="$(joomla_fixture state)"
     # The client has installer rights, so without the guard YOOtheme would write E2E-ATTACK to the update site.
@@ -340,7 +366,7 @@ if [[ "$target" == joomla || "$target" == all ]]; then
     echo
 
     echo "== Joomla: plugin off"
-    joomla_cli extension:disable "$ext_id" >/dev/null
+    joomla_fixture disable >/dev/null # the Joomla 5.4 CLI has no extension:disable
     run joomla-inactive.e2e.js joomla-inactive
 
     echo "== Joomla: uninstall"

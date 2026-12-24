@@ -33,8 +33,6 @@ final class WhiteLabel extends CMSPlugin implements SubscriberInterface
 
     public function onAfterInitialise(): void
     {
-        require_once dirname(__DIR__, 2) . '/vendor/autoload.php';
-
         $app = $this->getApplication();
 
         // Admin labels do not depend on YOOtheme being booted in this request.

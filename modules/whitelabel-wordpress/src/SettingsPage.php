@@ -239,7 +239,7 @@ final class SettingsPage
             '<label><input type="checkbox" id="whitelabel-hide_help" name="hide_help" value="1"%s%s> %s</label>',
             checked($settings->hideHelp, true, false),
             $this->lockAttr($settings, Settings::HIDE_HELP),
-            esc_html__('Hide YOOtheme help videos and links from clients', 'whitelabel'),
+            esc_html__('Hide YOOtheme help videos, links and news from clients', 'whitelabel'),
         ), '', $settings);
 
         $this->row(

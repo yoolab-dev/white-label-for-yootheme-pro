@@ -1,7 +1,7 @@
 // Joomla agency checks: plugin options form, admin labels, customizer as Super User.
 // Placeholders filled by run.sh: BRAND_VALUE, THEME_ID, EXTENSION_ID.
 async page => {
-  const base = 'http://localhost:8090/administrator/index.php';
+  const base = 'JOOMLA_BASE/administrator/index.php';
   const brand = 'BRAND_VALUE';
   const help = 'https://help.acme.example/';
   const results = [];

@@ -2,7 +2,7 @@
 // LOGIN_USER, with an edited `jform[params][config]`: a path that never reaches YOOtheme's
 // config.save. run.sh then reads the stored config: a client must not change protected keys.
 async page => {
-  const base = 'http://localhost:8090/administrator/index.php';
+  const base = 'JOOMLA_BASE/administrator/index.php';
   const results = [];
   const check = (name, pass, detail = '') => results.push({ name, pass: !!pass, detail: pass ? '' : String(detail) });
 

@@ -1,10 +1,9 @@
 # Throwaway WordPress for the child-theme activation check (tests/e2e/run.sh). Activating a theme
-# must never happen on the shared sandbox (page-builder/sandbox), where other sessions rely on
-# YOOtheme being the active theme. run.sh starts this project, installs YOOtheme Pro from the
-# sandbox package, then removes it with its volumes (`down -v`).
+# switches the site to it, so it runs on a site of its own and not on the lab. run.sh starts this
+# project, installs YOOtheme Pro from ../yootheme, then removes it with its volumes (`down -v`).
 #
-# Same pinned images as the sandbox. Gap vs. a real site: a fresh install with one theme setting,
-# no real content, menus or widgets.
+# Same pinned images as the lab. Gap vs. a real site: a fresh install with one theme setting, no
+# real content, menus or widgets.
 name: whitelabel-throwaway
 
 services:
@@ -27,7 +26,7 @@ services:
     image: wordpress:7.2.0-php8.4-apache@sha256:c81b13da3c29dd72bc8d54f989239b1d6c39b8bcf9901c3de08b0f159bdc973e
     depends_on:
       db: { condition: service_healthy }
-    ports: ["127.0.0.1:8085:80"]
+    ports: ["127.0.0.1:8485:80"]
     environment: &wp-env
       WORDPRESS_DB_HOST: db
       WORDPRESS_DB_USER: app
@@ -36,7 +35,7 @@ services:
       WORDPRESS_CONFIG_EXTRA: "define('WP_ENVIRONMENT_TYPE', 'local');"
     volumes:
       - html:/var/www/html
-      - ../../../../page-builder/sandbox/yootheme_wp_5.0.56.zip:/pkg/yootheme_wp.zip:ro
+      - ../../../../yootheme/yootheme_wp_${YOOTHEME_VERSION:-5.0.60}.zip:/pkg/yootheme_wp.zip:ro
 
   wp-cli:
     cpuset: "0-7"
@@ -47,7 +46,7 @@ services:
     environment: *wp-env
     volumes:
       - html:/var/www/html
-      - ../../../../page-builder/sandbox/yootheme_wp_5.0.56.zip:/pkg/yootheme_wp.zip:ro
+      - ../../../../yootheme/yootheme_wp_${YOOTHEME_VERSION:-5.0.60}.zip:/pkg/yootheme_wp.zip:ro
 
 volumes:
   db:

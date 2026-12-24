@@ -1,6 +1,6 @@
 // Plugin disabled: YOOtheme's own name is back in the Joomla admin menu.
 async page => {
-  const base = 'http://localhost:8090/administrator/index.php';
+  const base = 'JOOMLA_BASE/administrator/index.php';
   const results = [];
   const check = (name, pass, detail = '') => results.push({ name, pass: !!pass, detail: pass ? '' : String(detail) });
 

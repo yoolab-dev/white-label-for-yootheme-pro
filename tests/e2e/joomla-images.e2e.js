@@ -2,7 +2,7 @@
 // the administrator menu icon and the customizer sidebar logo.
 // Placeholders filled by run.sh: BRAND_VALUE, THEME_ID, EXTENSION_ID.
 async page => {
-  const base = 'http://localhost:8090/administrator/index.php';
+  const base = 'JOOMLA_BASE/administrator/index.php';
   const brand = 'BRAND_VALUE';
   const results = [];
   const check = (name, pass, detail = '') => results.push({ name, pass: !!pass, detail: pass ? '' : String(detail) });

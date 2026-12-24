@@ -146,7 +146,8 @@ $report('config_save_priorities', $save !== [] && $early === [] ? 'ok' : 'drift'
     'at_or_above_ours' => $early,
 ]);
 
-// 4. Markup the logo (V2-A) and icon (V2-B) CSS targets. Text checks: each needle must still appear.
+// 4. Markup the logo (V2-A) and icon (V2-B) CSS targets, and the config key that opens the news
+// modal. Text checks: each needle must still appear.
 /**
  * @param array<string, list<string>> $needles file pattern => strings it must contain
  * @return list<string>
@@ -169,7 +170,11 @@ function missingNeedles(string $root, array $needles): array
 
 $wordpress = files($root, '#/theme-wordpress/src/Listener/AddAdminMenuButton\.php$#') !== [];
 $joomla = files($root, '#/mod_yootheme_link/tmpl/default\.php$#') !== [];
-$needles = ['#/assets/admin/js/customizer\.js$#' => ['yo-sidebar-logo']];
+$needles = [
+    '#/assets/admin/js/customizer\.js$#' => ['yo-sidebar-logo'],
+    // CustomizerPruner removes this key for clients.
+    '#/theme-settings/src/Listener/ShowNewsModal\.php$#' => ["'customizer.news'"],
+];
 if ($wordpress) {
     $needles += [
         // IconAssets::WP_MENU_ID is WordPress's hook name for this menu slug: the customizer route.

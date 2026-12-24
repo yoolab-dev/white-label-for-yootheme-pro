@@ -8,7 +8,7 @@ async page => {
 
   await page.context().clearCookies();
   await page.route(u => u.href.includes('guidedtours'), r => r.abort());
-  if (base.includes(':8090')) {
+  if ('PLATFORM' === 'joomla') {
     await page.goto(`${base}/administrator/index.php`);
     await page.fill('#mod-login-username', 'LOGIN_USER');
     await page.fill('#mod-login-password', 'LOGIN_PASSWORD');
@@ -19,8 +19,8 @@ async page => {
     await page.fill('#user_pass', 'LOGIN_PASSWORD');
     await Promise.all([page.waitForNavigation(), page.click('#wp-submit')]);
   }
-  const ajax = base.includes(':8090') ? 'com_ajax' : 'admin-ajax.php';
-  const customizer = base.includes(':8090')
+  const ajax = 'PLATFORM' === 'joomla' ? 'com_ajax' : 'admin-ajax.php';
+  const customizer = 'PLATFORM' === 'joomla'
     ? `${base}/administrator/index.php?option=com_ajax&templateStyle=THEME_ID&p=customizer&format=html`
     : `${base}/wp-admin/admin-ajax.php?action=yootheme&yootheme=customizer`;
 
@@ -39,13 +39,13 @@ async page => {
   // Leaving a customizer with unsaved changes opens a beforeunload dialog; accept it.
   page.on('dialog', d => d.accept().catch(() => {}));
 
-  // The shared sandbox runs a Layout Sync spike that answers 409 when another tab saved the config
+  // Layout Sync, if installed, answers 409 when another tab saved the config
   // after this one opened it. Reload and retry, as a user would.
   let resp = null;
   let keyChecked = false;
   for (let attempt = 1; attempt <= 3; attempt++) {
     await page.goto(customizer);
-    // The shared sandbox sometimes stalls a customizer load: count it as a failed attempt.
+    // A stalled customizer load counts as a failed attempt.
     const loaded = await page.waitForFunction(() => window.yootheme && yootheme.customizer && document.querySelector('.yo-sidebar-logo'), null, { timeout: 45000 }).then(() => true, () => false);
     if (!loaded) {
       check(`tamper (LABEL): customizer loaded (attempt ${attempt})`, attempt < 3, 'timeout');

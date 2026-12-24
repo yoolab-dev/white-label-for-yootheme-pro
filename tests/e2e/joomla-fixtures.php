@@ -6,6 +6,9 @@
 //   sentinel - webp=false and the e2e third-party field in the style config; a marker key on the
 //              YOOtheme update site
 //   state    - print webp, the last legitimate change and the update-site key
+//   news     - forget that YOOtheme's current news were shown (reset marks them as seen: the modal
+//              covers the customizer)
+//   disable  - disable the plugin
 //   quickicon_on  - publish YOOtheme's quick icon module (mod_yootheme_link, unpublished by default) in
 //                   the dashboard position `icon`; the original row is backed up once
 //   quickicon_off - restore that module row from its backup
@@ -76,6 +79,12 @@ $quickiconRestore = static function () use ($one, $p, $quickiconBackup): void {
 $params = static fn() => json_decode((string) $one("SELECT params FROM {$p}template_styles WHERE id = ?", 'i', $themeId), true) ?: [];
 $config = static fn() => json_decode((string) ($params()['config'] ?? ''), true) ?: [];
 
+// YOOtheme's storage: custom_data of its system plugin. `news` is the hash of the last NEWS.md shown.
+$newsHash = hash_file('crc32b', '/var/www/html/templates/yootheme/NEWS.md');
+$ytPlugin = "type = 'plugin' AND folder = 'system' AND element = 'yootheme'";
+$storage = static fn(): array => json_decode((string) $one("SELECT custom_data FROM {$p}extensions WHERE {$ytPlugin}"), true) ?: [];
+$store = static fn(array $s) => $one("UPDATE {$p}extensions SET custom_data = ? WHERE {$ytPlugin}", 's', json_encode($s));
+
 switch ($mode) {
     case 'reset':
         if (!is_file($backupFile)) {
@@ -86,7 +95,18 @@ switch ($mode) {
             chmod($backupFile, 0o600);
         }
         $clearPlugin(1);
+        $store(['news' => $newsHash] + $storage());
         echo json_encode(['theme_id' => $themeId, 'extension_id' => $extensionId, 'update_site_id' => $siteId]);
+        break;
+
+    case 'news':
+        $store(array_diff_key($storage(), ['news' => 1]));
+        echo json_encode(['ok' => true]);
+        break;
+
+    case 'disable':
+        $one("UPDATE {$p}extensions SET enabled = 0 WHERE type = 'plugin' AND folder = 'system' AND element = 'whitelabel'");
+        echo json_encode(['ok' => true]);
         break;
 
     case 'sentinel':
@@ -108,6 +128,7 @@ switch ($mode) {
             'cmonitor' => $co['cmonitor_api'] ?? null,
             'thirdparty' => $co['whitelabel_e2e_field'] ?? null,
             'hide_technical' => json_decode((string) $one("SELECT params FROM {$p}extensions WHERE type = 'plugin' AND folder = 'system' AND element = 'whitelabel'"), true)['hide_technical'] ?? null,
+            'news_seen' => ($storage()['news'] ?? null) === $newsHash,
             'site_key' => $one("SELECT extra_query FROM {$p}update_sites WHERE update_site_id = ?", 'i', $siteId),
         ]);
         break;
