@@ -47,7 +47,8 @@ container() {
 }
 
 # --- WordPress helpers (wp-cli shares /var/www/html with the wordpress container)
-wp_plugin_dir=/var/www/html/wp-content/plugins/white-label
+wp_slug=yoolab-white-label-for-yootheme-pro
+wp_plugin_dir=/var/www/html/wp-content/plugins/$wp_slug
 wp() { "${compose[@]}" --profile tools run --rm -T wp-cli wp "$@" 2>/dev/null; }
 wp_fixture() {
     docker cp "$root/tests/e2e/fixtures.php" "$wp_cid":/var/www/html/whitelabel-fixtures.php
@@ -69,7 +70,7 @@ joomla_fixture() {
     docker exec "$j_cid" rm -f /tmp/whitelabel-fixtures.php
 }
 # shellcheck disable=SC2329 # used by cleanup (EXIT trap)
-joomla_extension_id() { joomla_cli extension:list --type=plugin | awk '/White Label for YOOtheme Pro/ {print $(NF-3)}'; }
+joomla_extension_id() { joomla_cli extension:list --type=plugin | awk '/Yoolab White Label for YOOtheme Pro/ {print $(NF-3)}'; }
 j_user=whitelabel_e2e_client
 
 # shellcheck disable=SC2329 # invoked by the EXIT trap below
@@ -79,7 +80,7 @@ cleanup() {
     (cd "$root" && "$cli" -s="$session" close >/dev/null 2>&1 || true)
     if [[ -n "${wp_cid:-}" ]]; then
         wp_fixture cleanup >/dev/null || true
-        wp plugin deactivate white-label >/dev/null || true
+        wp plugin deactivate "$wp_slug" >/dev/null || true
         docker exec "$wp_cid" rm -rf "$wp_plugin_dir" || true
     fi
     if [[ -n "${j_cid:-}" ]]; then
@@ -165,11 +166,11 @@ if [[ "$target" == wordpress ]]; then
     echo "== WordPress: build and install"
     "$root/bin/build.sh" wordpress >/dev/null
     docker exec "$wp_cid" rm -rf "$wp_plugin_dir"
-    docker cp "$root/dist/wordpress/white-label" "$wp_cid":"$wp_plugin_dir"
+    docker cp "$root/dist/wordpress/$wp_slug" "$wp_cid":"$wp_plugin_dir"
     docker cp "$root/tests/e2e/thirdparty" "$wp_cid":"$wp_plugin_dir/modules/e2e-thirdparty"
     docker exec "$wp_cid" chown -R 33:33 "$wp_plugin_dir"
-    wp plugin activate white-label | tail -1
-    if [[ "$(wp plugin get white-label --field=status | tail -1)" != active ]]; then
+    wp plugin activate "$wp_slug" | tail -1
+    if [[ "$(wp plugin get "$wp_slug" --field=status | tail -1)" != active ]]; then
         echo "e2e: plugin did not activate" >&2
         exit 2
     fi
@@ -244,10 +245,10 @@ if [[ "$target" == wordpress ]]; then
             --admin_password=throwaway-local-123 --admin_email=admin@example.invalid --skip-email >/dev/null
         twp theme install /pkg/yootheme_wp.zip --activate >/dev/null
         twp eval 'set_theme_mod("config", wp_json_encode(["whitelabel_e2e_parent" => "E2E-PARENT"]));' >/dev/null
-        docker cp "$root/dist/wordpress/white-label" "$tw_cid":/var/www/html/wp-content/plugins/white-label
+        docker cp "$root/dist/wordpress/$wp_slug" "$tw_cid":"$wp_plugin_dir"
         docker cp "$child_zip" "$tw_cid":/var/www/html/child.zip
-        docker exec "$tw_cid" chown -R 33:33 /var/www/html/wp-content/plugins/white-label /var/www/html/child.zip
-        twp plugin activate white-label >/dev/null
+        docker exec "$tw_cid" chown -R 33:33 "$wp_plugin_dir" /var/www/html/child.zip
+        twp plugin activate "$wp_slug" >/dev/null
         twp option update whitelabel "{\"brand\":\"${brand}\"}" --format=json >/dev/null
         twp theme install /var/www/html/child.zip >/dev/null
         docker exec "$tw_cid" rm -f /var/www/html/child.zip
@@ -270,10 +271,10 @@ if [[ "$target" == wordpress ]]; then
     echo "== WordPress: plugin off"
     # wp-cli runs in a throwaway container and can fail transiently; verify, retry once, else abort.
     for _ in 1 2; do
-        wp plugin deactivate white-label >/dev/null || true
-        [[ "$(wp plugin get white-label --field=status | tail -1)" == inactive ]] && break
+        wp plugin deactivate "$wp_slug" >/dev/null || true
+        [[ "$(wp plugin get "$wp_slug" --field=status | tail -1)" == inactive ]] && break
     done
-    if [[ "$(wp plugin get white-label --field=status | tail -1)" != inactive ]]; then
+    if [[ "$(wp plugin get "$wp_slug" --field=status | tail -1)" != inactive ]]; then
         echo "e2e: plugin did not deactivate" >&2
         exit 2
     fi
@@ -281,7 +282,7 @@ if [[ "$target" == wordpress ]]; then
 
     echo "== WordPress: uninstall"
     before="$(wp_fixture leftovers)"
-    wp plugin uninstall white-label --deactivate >/dev/null
+    wp plugin uninstall "$wp_slug" --deactivate >/dev/null
     left="$(wp_fixture leftovers)"
     expect_state "uninstall: option and generated files removed" "false|false" "$(json_field "$left" option)|$(json_field "$left" dir)"
     # Only our key leaves YOOtheme's shared storage; every other entry stays.
@@ -297,7 +298,7 @@ if [[ "$platform" == joomla ]]; then
     (
         flock 9
         "$root/bin/build.sh" joomla >/dev/null
-        docker cp "$root/dist/whitelabel-joomla-0.0.0-dev.zip" "$j_cid":/tmp/whitelabel-joomla.zip
+        docker cp "$root/dist/$wp_slug-joomla-0.0.0-dev.zip" "$j_cid":/tmp/whitelabel-joomla.zip
     ) 9>"$root/.playwright/build.lock"
     joomla_cli extension:install --path=/tmp/whitelabel-joomla.zip | grep -o 'Extension installed successfully' || { echo "e2e: Joomla install failed" >&2; exit 2; }
     docker exec "$j_cid" rm -f /tmp/whitelabel-joomla.zip

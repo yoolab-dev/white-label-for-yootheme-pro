@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] - 2026-12-24
+
+### Changed
+
+- **The plugin is now called Yoolab White Label for YOOtheme Pro** (on Joomla: System - Yoolab White
+  Label for YOOtheme Pro). Nothing else changes in how it works.
+  - **WordPress:** the folder and text domain are now `yoolab-white-label-for-yootheme-pro`, so an
+    earlier copy (folder `white-label`) shows as a second plugin. Activate the new one **first**, then
+    deactivate and delete the older one: the settings are kept. The new copy waits, and says so, while
+    both are active.
+  - **Joomla** updates in place and offers this version by itself from 0.4.0 on.
+- Release files are named `yoolab-white-label-for-yootheme-pro-<cms>-<version>.zip`.
+- The repository is now `yoolab-dev/yoolab-white-label-for-yootheme-pro`; the old links redirect.
+
 ## [0.4.0] - 2026-12-24
 
 ### Added

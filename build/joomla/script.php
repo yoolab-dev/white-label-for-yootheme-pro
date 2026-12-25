@@ -88,7 +88,7 @@ return new class () implements ServiceProviderInterface {
                 }
 
                 Factory::getApplication()->enqueueMessage(
-                    htmlspecialchars('White Label for YOOtheme Pro needs ' . implode(' and ', $problems) . '. Nothing was installed.', ENT_QUOTES, 'UTF-8'),
+                    htmlspecialchars('Yoolab White Label for YOOtheme Pro needs ' . implode(' and ', $problems) . '. Nothing was installed.', ENT_QUOTES, 'UTF-8'),
                     'error',
                 );
 

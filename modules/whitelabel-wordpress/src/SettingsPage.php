@@ -55,8 +55,8 @@ final class SettingsPage
         }
 
         add_options_page(
-            __('White Label', 'whitelabel'),
-            __('White Label', 'whitelabel'),
+            __('White Label', 'yoolab-white-label-for-yootheme-pro'),
+            __('White Label', 'yoolab-white-label-for-yootheme-pro'),
             $this->platform->settings()->agencyCapability,
             self::SLUG,
             [$this, 'render'],
@@ -100,7 +100,7 @@ final class SettingsPage
         $settings = $this->platform->settings();
 
         if (self::hidden() || !current_user_can($settings->agencyCapability)) {
-            wp_die(esc_html__('You are not allowed to do this.', 'whitelabel'), 403);
+            wp_die(esc_html__('You are not allowed to do this.', 'yoolab-white-label-for-yootheme-pro'), 403);
         }
         check_admin_referer(self::ACTION);
 
@@ -149,7 +149,7 @@ final class SettingsPage
         $settings = $this->platform->settings();
 
         if (self::hidden() || !current_user_can($settings->agencyCapability)) {
-            wp_die(esc_html__('You are not allowed to do this.', 'whitelabel'), 403);
+            wp_die(esc_html__('You are not allowed to do this.', 'yoolab-white-label-for-yootheme-pro'), 403);
         }
         check_admin_referer(self::CHILD_ACTION);
 
@@ -164,7 +164,7 @@ final class SettingsPage
                     unlink($tmp);
                 }
                 Log::write('ERROR', 'child_theme_failed', ['reason' => $e->getMessage(), 'slug' => $child['slug']]);
-                $child['problem'] = __('The child theme could not be built. See the server log.', 'whitelabel');
+                $child['problem'] = __('The child theme could not be built. See the server log.', 'yoolab-white-label-for-yootheme-pro');
             }
         }
 
@@ -197,96 +197,96 @@ final class SettingsPage
         $childError = get_transient($this->childErrorKey());
         delete_transient($this->childErrorKey());
 
-        echo '<div class="wrap"><h1>' . esc_html__('White Label', 'whitelabel') . '</h1>';
+        echo '<div class="wrap"><h1>' . esc_html__('White Label', 'yoolab-white-label-for-yootheme-pro') . '</h1>';
 
         if ($notice === 'saved') {
-            $this->notice('success', __('Settings saved.', 'whitelabel'));
+            $this->notice('success', __('Settings saved.', 'yoolab-white-label-for-yootheme-pro'));
         } elseif ($notice === 'invalid') {
             $fields = is_array($rejected) ? implode(', ', array_map('strval', $rejected)) : '';
-            $this->notice('error', sprintf(__('Some values were invalid and were not saved: %s.', 'whitelabel'), $fields));
+            $this->notice('error', sprintf(__('Some values were invalid and were not saved: %s.', 'yoolab-white-label-for-yootheme-pro'), $fields));
         } elseif ($notice === 'child_theme_failed') {
-            $this->notice('error', is_string($childError) ? $childError : __('The child theme could not be built.', 'whitelabel'));
+            $this->notice('error', is_string($childError) ? $childError : __('The child theme could not be built.', 'yoolab-white-label-for-yootheme-pro'));
         }
 
-        echo '<p>' . esc_html__('Shows your brand instead of YOOtheme in the admin. Clients are users who can open the YOOtheme customizer but lack the agency capability:', 'whitelabel')
+        echo '<p>' . esc_html__('Shows your brand instead of YOOtheme in the admin. Clients are users who can open the YOOtheme customizer but lack the agency capability:', 'yoolab-white-label-for-yootheme-pro')
             . ' <code>' . esc_html($settings->agencyCapability) . '</code>.</p>';
 
         echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
         wp_nonce_field(self::ACTION);
         echo '<input type="hidden" name="action" value="' . esc_attr(self::ACTION) . '"><table class="form-table" role="presentation">';
 
-        $this->row(Settings::BRAND, __('Brand name', 'whitelabel'), sprintf(
+        $this->row(Settings::BRAND, __('Brand name', 'yoolab-white-label-for-yootheme-pro'), sprintf(
             '<input type="text" id="whitelabel-brand" name="brand" class="regular-text" maxlength="%d" value="%s"%s>',
             Settings::MAX_BRAND,
             esc_attr($settings->brand),
             $this->lockAttr($settings, Settings::BRAND),
-        ), __('Empty keeps the YOOtheme name.', 'whitelabel'), $settings);
+        ), __('Empty keeps the YOOtheme name.', 'yoolab-white-label-for-yootheme-pro'), $settings);
 
-        $this->row(Settings::HELP_URL, __('Help URL', 'whitelabel'), sprintf(
+        $this->row(Settings::HELP_URL, __('Help URL', 'yoolab-white-label-for-yootheme-pro'), sprintf(
             '<input type="url" id="whitelabel-help_url" name="help_url" class="regular-text" placeholder="https://" value="%s"%s>',
             esc_attr($settings->helpUrl),
             $this->lockAttr($settings, Settings::HELP_URL),
-        ), __('https only. Empty keeps the YOOtheme help link.', 'whitelabel'), $settings);
+        ), __('https only. Empty keeps the YOOtheme help link.', 'yoolab-white-label-for-yootheme-pro'), $settings);
 
-        $this->row(Settings::HIDE_TECHNICAL, __('Technical panels', 'whitelabel'), sprintf(
+        $this->row(Settings::HIDE_TECHNICAL, __('Technical panels', 'yoolab-white-label-for-yootheme-pro'), sprintf(
             '<label><input type="checkbox" id="whitelabel-hide_technical" name="hide_technical" value="1"%s%s> %s</label>',
             checked($settings->hideTechnical, true, false),
             $this->lockAttr($settings, Settings::HIDE_TECHNICAL),
-            esc_html__('Hide API Key, Advanced, System Check and About from clients, and keep their values unchanged when clients save', 'whitelabel'),
+            esc_html__('Hide API Key, Advanced, System Check and About from clients, and keep their values unchanged when clients save', 'yoolab-white-label-for-yootheme-pro'),
         ), '', $settings);
 
-        $this->row(Settings::HIDE_HELP, __('Help', 'whitelabel'), sprintf(
+        $this->row(Settings::HIDE_HELP, __('Help', 'yoolab-white-label-for-yootheme-pro'), sprintf(
             '<label><input type="checkbox" id="whitelabel-hide_help" name="hide_help" value="1"%s%s> %s</label>',
             checked($settings->hideHelp, true, false),
             $this->lockAttr($settings, Settings::HIDE_HELP),
-            esc_html__('Hide YOOtheme help videos, links and news from clients', 'whitelabel'),
+            esc_html__('Hide YOOtheme help videos, links and news from clients', 'yoolab-white-label-for-yootheme-pro'),
         ), '', $settings);
 
         $this->row(
             Settings::LOGO,
-            __('Logo', 'whitelabel'),
+            __('Logo', 'yoolab-white-label-for-yootheme-pro'),
             $this->mediaControl($settings, Settings::LOGO),
-            __('Shown at the top of the customizer sidebar, up to 40 pixels high. Empty shows the brand name.', 'whitelabel'),
+            __('Shown at the top of the customizer sidebar, up to 40 pixels high. Empty shows the brand name.', 'yoolab-white-label-for-yootheme-pro'),
             $settings,
         );
 
         $this->row(
             Settings::ICON,
-            __('Admin icon', 'whitelabel'),
+            __('Admin icon', 'yoolab-white-label-for-yootheme-pro'),
             $this->mediaControl($settings, Settings::ICON),
-            __('Replaces the YOOtheme icon in the admin menu and admin bar. Only its shape is used, painted in the admin colours: use a square image with a transparent background.', 'whitelabel'),
+            __('Replaces the YOOtheme icon in the admin menu and admin bar. Only its shape is used, painted in the admin colours: use a square image with a transparent background.', 'yoolab-white-label-for-yootheme-pro'),
             $settings,
         );
 
         echo '</table>';
 
-        echo '<h2>' . esc_html__('Child theme', 'whitelabel') . '</h2><p>'
-            . esc_html__('Appearance → Themes shows the theme name, author and screenshot. A child theme carries your brand there and keeps YOOtheme Pro, its updates and your settings: on first activation YOOtheme copies the current theme settings, menus and widgets to it.', 'whitelabel')
+        echo '<h2>' . esc_html__('Child theme', 'yoolab-white-label-for-yootheme-pro') . '</h2><p>'
+            . esc_html__('Appearance → Themes shows the theme name, author and screenshot. A child theme carries your brand there and keeps YOOtheme Pro, its updates and your settings: on first activation YOOtheme copies the current theme settings, menus and widgets to it.', 'yoolab-white-label-for-yootheme-pro')
             . '</p><table class="form-table" role="presentation">';
 
-        $this->row(Settings::THEME_AUTHOR, __('Author', 'whitelabel'), sprintf(
+        $this->row(Settings::THEME_AUTHOR, __('Author', 'yoolab-white-label-for-yootheme-pro'), sprintf(
             '<input type="text" id="whitelabel-theme_author" name="theme_author" class="regular-text" maxlength="%d" value="%s"%s>',
             Settings::MAX_AUTHOR,
             esc_attr($settings->themeAuthor),
             $this->lockAttr($settings, Settings::THEME_AUTHOR),
         ), '', $settings);
 
-        $this->row(Settings::THEME_URI, __('Author URL', 'whitelabel'), sprintf(
+        $this->row(Settings::THEME_URI, __('Author URL', 'yoolab-white-label-for-yootheme-pro'), sprintf(
             '<input type="url" id="whitelabel-theme_uri" name="theme_uri" class="regular-text" placeholder="https://" value="%s"%s>',
             esc_attr($settings->themeUri),
             $this->lockAttr($settings, Settings::THEME_URI),
-        ), __('https only.', 'whitelabel'), $settings);
+        ), __('https only.', 'yoolab-white-label-for-yootheme-pro'), $settings);
 
         $this->row(
             Settings::THEME_SCREENSHOT,
-            __('Screenshot', 'whitelabel'),
+            __('Screenshot', 'yoolab-white-label-for-yootheme-pro'),
             $this->mediaControl($settings, Settings::THEME_SCREENSHOT),
-            __('Shown on the Themes screen. WordPress recommends 1200 × 900 pixels.', 'whitelabel'),
+            __('Shown on the Themes screen. WordPress recommends 1200 × 900 pixels.', 'yoolab-white-label-for-yootheme-pro'),
             $settings,
         );
 
         echo '</table>';
-        submit_button(__('Save Changes', 'whitelabel'));
+        submit_button(__('Save Changes', 'yoolab-white-label-for-yootheme-pro'));
         echo '</form>';
 
         $child = $this->childTheme($settings);
@@ -298,8 +298,8 @@ final class SettingsPage
         } else {
             printf(
                 '<button type="submit" class="button" id="whitelabel-child-download">%s</button> <span class="description">%s</span>',
-                esc_html__('Download child theme', 'whitelabel'),
-                esc_html(sprintf(__('Uses the saved settings. Install %s.zip in Appearance → Themes → Add New → Upload Theme, then activate it.', 'whitelabel'), $child['slug'])),
+                esc_html__('Download child theme', 'yoolab-white-label-for-yootheme-pro'),
+                esc_html(sprintf(__('Uses the saved settings. Install %s.zip in Appearance → Themes → Add New → Upload Theme, then activate it.', 'yoolab-white-label-for-yootheme-pro'), $child['slug'])),
             );
         }
         echo '</p></form></div>';
@@ -318,16 +318,16 @@ final class SettingsPage
             . '<img src="%6$s" alt="" style="display:block;max-width:240px;max-height:64px;margin-bottom:8px;background:#f0f0f1"%7$s>'
             . '<button type="button" class="button whitelabel-choose"%5$s>%8$s</button> '
             . '<button type="button" class="button-link whitelabel-remove"%9$s%5$s>%10$s</button></div>',
-            esc_attr__('Choose an image', 'whitelabel'),
-            esc_attr__('Use this image', 'whitelabel'),
+            esc_attr__('Choose an image', 'yoolab-white-label-for-yootheme-pro'),
+            esc_attr__('Use this image', 'yoolab-white-label-for-yootheme-pro'),
             esc_attr($field),
             esc_attr($id),
             $locked,
             esc_url(is_string($preview) ? $preview : ''),
             is_string($preview) ? '' : ' hidden',
-            esc_html__('Choose image', 'whitelabel'),
+            esc_html__('Choose image', 'yoolab-white-label-for-yootheme-pro'),
             $id !== '' ? '' : ' hidden',
-            esc_html__('Remove', 'whitelabel'),
+            esc_html__('Remove', 'yoolab-white-label-for-yootheme-pro'),
         );
     }
 
@@ -336,10 +336,10 @@ final class SettingsPage
     {
         $slug = ChildTheme::slug(remove_accents($settings->brand));
         $problem = match (true) {
-            !$settings->hasBrand() => __('Set a brand name first: the child theme is named after it.', 'whitelabel'),
-            $slug === '' => __('The brand name has no letters or digits to name the theme folder after.', 'whitelabel'),
-            !wp_get_theme(ChildTheme::PARENT)->exists() => __('YOOtheme Pro is not installed as the theme "yootheme".', 'whitelabel'),
-            wp_get_theme($slug)->exists() => sprintf(__('A theme folder named "%s" already exists. Delete it first to build a new one.', 'whitelabel'), $slug),
+            !$settings->hasBrand() => __('Set a brand name first: the child theme is named after it.', 'yoolab-white-label-for-yootheme-pro'),
+            $slug === '' => __('The brand name has no letters or digits to name the theme folder after.', 'yoolab-white-label-for-yootheme-pro'),
+            !wp_get_theme(ChildTheme::PARENT)->exists() => __('YOOtheme Pro is not installed as the theme "yootheme".', 'yoolab-white-label-for-yootheme-pro'),
+            wp_get_theme($slug)->exists() => sprintf(__('A theme folder named "%s" already exists. Delete it first to build a new one.', 'yoolab-white-label-for-yootheme-pro'), $slug),
             default => '',
         };
 
@@ -367,7 +367,7 @@ final class SettingsPage
     private function row(string $field, string $label, string $control, string $help, Settings $settings): void
     {
         $locked = $settings->isLocked($field)
-            ? ' <p class="description">' . esc_html__('Locked in wp-config.php.', 'whitelabel') . '</p>'
+            ? ' <p class="description">' . esc_html__('Locked in wp-config.php.', 'yoolab-white-label-for-yootheme-pro') . '</p>'
             : '';
         $desc = $help !== '' ? '<p class="description">' . esc_html($help) . '</p>' : '';
 

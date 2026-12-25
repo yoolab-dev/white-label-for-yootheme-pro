@@ -10,7 +10,7 @@ parameters:
         - modules/whitelabel/bootstrap.php
         - modules/whitelabel-wordpress/src
         - modules/whitelabel-wordpress/bootstrap.php
-        - build/wordpress/white-label.php
+        - build/wordpress/yoolab-white-label-for-yootheme-pro.php
         - modules/whitelabel-joomla/src
         - modules/whitelabel-joomla/bootstrap.php
         - build/joomla/src

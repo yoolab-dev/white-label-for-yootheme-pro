@@ -12,6 +12,10 @@ function set_transient(string $transient, mixed $value, int $expiration = 0): bo
 function delete_transient(string $transient): bool {}
 /** @param callable|'' $callback */
 function add_options_page(string $page_title, string $menu_title, string $capability, string $menu_slug, callable|string $callback = '', ?int $position = null): string|false {}
+const WP_PLUGIN_DIR = '';
+function is_multisite(): bool {}
+function get_site_option(string $option, mixed $default_value = false): mixed {}
+function wp_delete_file(string $file): bool {}
 function add_action(string $hook_name, callable $callback, int $priority = 10, int $accepted_args = 1): bool {}
 function current_user_can(string $capability, mixed ...$args): bool {}
 function check_admin_referer(int|string $action = -1, string $query_arg = '_wpnonce'): int|false {}
